@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
-import type { FormEvent, JSX } from 'react';
-import { carreraApi } from '../api/carrera';
-import { facultadApi } from '../api/facultad';
-import type { Carrera, Facultad } from '../types';
+import { useEffect, useMemo, useState } from "react";
+import type { FormEvent, JSX } from "react";
+import { carreraApi } from "../api/carrera";
+import { facultadApi } from "../api/facultad";
+import type { Carrera, Facultad } from "../types";
 
 interface FacultadFormState {
   nombre: string;
@@ -15,48 +15,57 @@ interface FacultadFormState {
 interface CarreraFormState {
   nombre: string;
   descripcion: string;
-  duracionSemestres: number;
-  tituloOtorgado: string;
+  duracion_semestres: number;
+  titulo_otorgado: string;
   activo: boolean;
-  facultadId: number | null;
+  facultad_id: number | null;
 }
 
 const initialFacultadState: FacultadFormState = {
-  nombre: '',
-  descripcion: '',
-  ubicacion: '',
-  decano: '',
+  nombre: "",
+  descripcion: "",
+  ubicacion: "",
+  decano: "",
   activo: true,
 };
 
 const initialCarreraState: CarreraFormState = {
-  nombre: '',
-  descripcion: '',
-  duracionSemestres: 1,
-  tituloOtorgado: '',
+  nombre: "",
+  descripcion: "",
+  duracion_semestres: 1,
+  titulo_otorgado: "",
   activo: true,
-  facultadId: null,
+  facultad_id: null,
 };
 
 export function Dashboard(): JSX.Element {
   const [facultades, setFacultades] = useState<Facultad[]>([]);
   const [carreras, setCarreras] = useState<Carrera[]>([]);
-  const [selectedFacultadId, setSelectedFacultadId] = useState<number | null>(null);
+  const [selectedfacultad_id, setSelectedfacultad_id] = useState<number | null>(
+    null
+  );
 
-  const [facultadForm, setFacultadForm] = useState<FacultadFormState>(initialFacultadState);
-  const [carreraForm, setCarreraForm] = useState<CarreraFormState>(initialCarreraState);
+  const [facultadForm, setFacultadForm] =
+    useState<FacultadFormState>(initialFacultadState);
+  const [carreraForm, setCarreraForm] =
+    useState<CarreraFormState>(initialCarreraState);
 
-  const [editingFacultadId, setEditingFacultadId] = useState<number | null>(null);
+  const [editingfacultad_id, setEditingfacultad_id] = useState<number | null>(
+    null
+  );
   const [editingCarreraId, setEditingCarreraId] = useState<number | null>(null);
 
-  const [isLoadingFacultades, setIsLoadingFacultades] = useState<boolean>(false);
+  const [isLoadingFacultades, setIsLoadingFacultades] =
+    useState<boolean>(false);
   const [isLoadingCarreras, setIsLoadingCarreras] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const selectedFacultad = useMemo(
-    () => facultades.find((item) => item.id === selectedFacultadId) ?? null,
-    [facultades, selectedFacultadId],
+    () =>
+      facultades.find((item) => item.facultad_id === selectedfacultad_id) ??
+      null,
+    [facultades, selectedfacultad_id]
   );
 
   useEffect(() => {
@@ -64,12 +73,12 @@ export function Dashboard(): JSX.Element {
   }, []);
 
   useEffect(() => {
-    if (selectedFacultadId !== null) {
-      void loadCarreras(selectedFacultadId);
+    if (selectedfacultad_id !== null) {
+      void loadCarreras(selectedfacultad_id);
     } else {
       setCarreras([]);
     }
-  }, [selectedFacultadId]);
+  }, [selectedfacultad_id]);
 
   const showTemporaryMessage = (message: string, isError = false) => {
     if (isError) {
@@ -90,9 +99,12 @@ export function Dashboard(): JSX.Element {
       setIsLoadingFacultades(true);
       const data = await facultadApi.list();
       setFacultades(data);
-      if (selectedFacultadId === null && data.length > 0) {
-        setSelectedFacultadId(data[0].id);
-        setCarreraForm((prev) => ({ ...prev, facultadId: data[0].id }));
+      if (selectedfacultad_id === null && data.length > 0) {
+        setSelectedfacultad_id(data[0].facultad_id);
+        setCarreraForm((prev) => ({
+          ...prev,
+          facultad_id: data[0].facultad_id,
+        }));
       }
     } catch (err) {
       showTemporaryMessage((err as Error).message, true);
@@ -101,10 +113,10 @@ export function Dashboard(): JSX.Element {
     }
   };
 
-  const loadCarreras = async (facultadId: number) => {
+  const loadCarreras = async (facultad_id: number) => {
     try {
       setIsLoadingCarreras(true);
-      const data = await carreraApi.listByFacultad(facultadId);
+      const data = await carreraApi.listByFacultad(facultad_id);
       setCarreras(data);
     } catch (err) {
       showTemporaryMessage((err as Error).message, true);
@@ -116,19 +128,24 @@ export function Dashboard(): JSX.Element {
   const handleFacultadSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     try {
-      if (editingFacultadId !== null) {
-        const updated = await facultadApi.update(editingFacultadId, facultadForm);
-        setFacultades((prev) =>
-          prev.map((item) => (item.id === updated.id ? updated : item)),
+      if (editingfacultad_id !== null) {
+        const updated = await facultadApi.update(
+          editingfacultad_id,
+          facultadForm
         );
-        showTemporaryMessage('Facultad actualizada exitosamente.');
+        setFacultades((prev) =>
+          prev.map((item) =>
+            item.facultad_id === updated.facultad_id ? updated : item
+          )
+        );
+        showTemporaryMessage("Facultad actualizada exitosamente.");
       } else {
         const created = await facultadApi.create(facultadForm);
         setFacultades((prev) => [...prev, created]);
-        if (selectedFacultadId === null) {
-          setSelectedFacultadId(created.id);
+        if (selectedfacultad_id === null) {
+          setSelectedfacultad_id(created.facultad_id);
         }
-        showTemporaryMessage('Facultad creada exitosamente.');
+        showTemporaryMessage("Facultad creada exitosamente.");
       }
       resetFacultadForm();
     } catch (err) {
@@ -138,31 +155,34 @@ export function Dashboard(): JSX.Element {
 
   const handleCarreraSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!carreraForm.facultadId) {
-      showTemporaryMessage('Seleccione una facultad antes de crear una carrera.', true);
+    if (!carreraForm.facultad_id) {
+      showTemporaryMessage(
+        "Seleccione una facultad antes de crear una carrera.",
+        true
+      );
       return;
     }
 
     const payload = {
       nombre: carreraForm.nombre,
       descripcion: carreraForm.descripcion || undefined,
-      duracionSemestres: carreraForm.duracionSemestres,
-      tituloOtorgado: carreraForm.tituloOtorgado || undefined,
+      duracion_semestres: carreraForm.duracion_semestres,
+      titulo_otorgado: carreraForm.titulo_otorgado || undefined,
       activo: carreraForm.activo,
-      facultadId: carreraForm.facultadId,
+      facultad_id: carreraForm.facultad_id,
     };
 
     try {
       if (editingCarreraId !== null) {
         const updated = await carreraApi.update(editingCarreraId, payload);
         setCarreras((prev) =>
-          prev.map((item) => (item.id === updated.id ? updated : item)),
+          prev.map((item) => (item.id === updated.id ? updated : item))
         );
-        showTemporaryMessage('Carrera actualizada exitosamente.');
+        showTemporaryMessage("Carrera actualizada exitosamente.");
       } else {
         const created = await carreraApi.create(payload);
         setCarreras((prev) => [...prev, created]);
-        showTemporaryMessage('Carrera creada exitosamente.');
+        showTemporaryMessage("Carrera creada exitosamente.");
       }
       resetCarreraForm();
     } catch (err) {
@@ -171,12 +191,12 @@ export function Dashboard(): JSX.Element {
   };
 
   const editFacultad = (facultad: Facultad) => {
-    setEditingFacultadId(facultad.id);
+    setEditingfacultad_id(facultad.facultad_id);
     setFacultadForm({
       nombre: facultad.nombre,
-      descripcion: facultad.descripcion ?? '',
-      ubicacion: facultad.ubicacion ?? '',
-      decano: facultad.decano ?? '',
+      descripcion: facultad.descripcion ?? "",
+      ubicacion: facultad.ubicacion ?? "",
+      decano: facultad.decano ?? "",
       activo: facultad.activo,
     });
   };
@@ -185,23 +205,23 @@ export function Dashboard(): JSX.Element {
     setEditingCarreraId(carrera.id);
     setCarreraForm({
       nombre: carrera.nombre,
-      descripcion: carrera.descripcion ?? '',
-      duracionSemestres: carrera.duracionSemestres,
-      tituloOtorgado: carrera.tituloOtorgado ?? '',
+      descripcion: carrera.descripcion ?? "",
+      duracion_semestres: carrera.duracion_semestres,
+      titulo_otorgado: carrera.titulo_otorgado ?? "",
       activo: carrera.activo,
-      facultadId: carrera.facultadId,
+      facultad_id: carrera.facultad_id,
     });
   };
 
   const removeFacultad = async (id: number) => {
     try {
       await facultadApi.remove(id);
-      setFacultades((prev) => prev.filter((item) => item.id !== id));
-      if (selectedFacultadId === id) {
-        setSelectedFacultadId(null);
+      setFacultades((prev) => prev.filter((item) => item.facultad_id !== id));
+      if (selectedfacultad_id === id) {
+        setSelectedfacultad_id(null);
         setCarreras([]);
       }
-      showTemporaryMessage('Facultad eliminada (marcada como inactiva).');
+      showTemporaryMessage("Facultad eliminada (marcada como inactiva).");
     } catch (err) {
       showTemporaryMessage((err as Error).message, true);
     }
@@ -211,14 +231,14 @@ export function Dashboard(): JSX.Element {
     try {
       await carreraApi.remove(id);
       setCarreras((prev) => prev.filter((item) => item.id !== id));
-      showTemporaryMessage('Carrera eliminada (marcada como inactiva).');
+      showTemporaryMessage("Carrera eliminada (marcada como inactiva).");
     } catch (err) {
       showTemporaryMessage((err as Error).message, true);
     }
   };
 
   const resetFacultadForm = () => {
-    setEditingFacultadId(null);
+    setEditingfacultad_id(null);
     setFacultadForm(initialFacultadState);
   };
 
@@ -226,13 +246,13 @@ export function Dashboard(): JSX.Element {
     setEditingCarreraId(null);
     setCarreraForm((prev) => ({
       ...initialCarreraState,
-      facultadId: selectedFacultadId ?? prev.facultadId,
+      facultad_id: selectedfacultad_id ?? prev.facultad_id,
     }));
   };
 
   const handleFacultadSelection = (id: number) => {
-    setSelectedFacultadId(id);
-    setCarreraForm((prev) => ({ ...prev, facultadId: id }));
+    setSelectedfacultad_id(id);
+    setCarreraForm((prev) => ({ ...prev, facultad_id: id }));
   };
 
   return (
@@ -255,14 +275,37 @@ export function Dashboard(): JSX.Element {
             ) : (
               <ul>
                 {facultades.map((facultad) => (
-                  <li key={facultad.id} className={selectedFacultadId === facultad.id ? 'selected' : ''}>
-                    <button type="button" onClick={() => handleFacultadSelection(facultad.id)}>
+                  <li
+                    key={facultad.facultad_id}
+                    className={
+                      selectedfacultad_id === facultad.facultad_id
+                        ? "selected"
+                        : ""
+                    }
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleFacultadSelection(facultad.facultad_id)
+                      }
+                    >
                       <span className="title">{facultad.nombre}</span>
-                      <span className="subtitle">{facultad.decano ?? 'Sin decano'}</span>
+                      <span className="subtitle">
+                        {facultad.decano ?? "Sin decano"}
+                      </span>
                     </button>
                     <div className="actions">
-                      <button type="button" onClick={() => editFacultad(facultad)}>Editar</button>
-                      <button type="button" className="danger" onClick={() => removeFacultad(facultad.id)}>
+                      <button
+                        type="button"
+                        onClick={() => editFacultad(facultad)}
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        className="danger"
+                        onClick={() => removeFacultad(facultad.facultad_id)}
+                      >
                         Eliminar
                       </button>
                     </div>
@@ -272,7 +315,9 @@ export function Dashboard(): JSX.Element {
             )}
           </div>
           <div className="form-container">
-            <h3>{editingFacultadId ? 'Editar facultad' : 'Crear nueva facultad'}</h3>
+            <h3>
+              {editingfacultad_id ? "Editar facultad" : "Crear nueva facultad"}
+            </h3>
             <form onSubmit={handleFacultadSubmit} className="form">
               <label>
                 Nombre
@@ -281,7 +326,10 @@ export function Dashboard(): JSX.Element {
                   type="text"
                   value={facultadForm.nombre}
                   onChange={(event) =>
-                    setFacultadForm((prev) => ({ ...prev, nombre: event.target.value }))
+                    setFacultadForm((prev) => ({
+                      ...prev,
+                      nombre: event.target.value,
+                    }))
                   }
                 />
               </label>
@@ -290,7 +338,10 @@ export function Dashboard(): JSX.Element {
                 <textarea
                   value={facultadForm.descripcion}
                   onChange={(event) =>
-                    setFacultadForm((prev) => ({ ...prev, descripcion: event.target.value }))
+                    setFacultadForm((prev) => ({
+                      ...prev,
+                      descripcion: event.target.value,
+                    }))
                   }
                 />
               </label>
@@ -300,7 +351,10 @@ export function Dashboard(): JSX.Element {
                   type="text"
                   value={facultadForm.ubicacion}
                   onChange={(event) =>
-                    setFacultadForm((prev) => ({ ...prev, ubicacion: event.target.value }))
+                    setFacultadForm((prev) => ({
+                      ...prev,
+                      ubicacion: event.target.value,
+                    }))
                   }
                 />
               </label>
@@ -310,7 +364,10 @@ export function Dashboard(): JSX.Element {
                   type="text"
                   value={facultadForm.decano}
                   onChange={(event) =>
-                    setFacultadForm((prev) => ({ ...prev, decano: event.target.value }))
+                    setFacultadForm((prev) => ({
+                      ...prev,
+                      decano: event.target.value,
+                    }))
                   }
                 />
               </label>
@@ -319,15 +376,24 @@ export function Dashboard(): JSX.Element {
                   type="checkbox"
                   checked={facultadForm.activo}
                   onChange={(event) =>
-                    setFacultadForm((prev) => ({ ...prev, activo: event.target.checked }))
+                    setFacultadForm((prev) => ({
+                      ...prev,
+                      activo: event.target.checked,
+                    }))
                   }
                 />
                 Activa
               </label>
               <div className="form-actions">
-                <button type="submit">{editingFacultadId ? 'Actualizar' : 'Crear'}</button>
-                {editingFacultadId !== null && (
-                  <button type="button" className="secondary" onClick={resetFacultadForm}>
+                <button type="submit">
+                  {editingfacultad_id ? "Actualizar" : "Crear"}
+                </button>
+                {editingfacultad_id !== null && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={resetFacultadForm}
+                  >
                     Cancelar
                   </button>
                 )}
@@ -360,12 +426,22 @@ export function Dashboard(): JSX.Element {
                         <div>
                           <span className="title">{carrera.nombre}</span>
                           <span className="subtitle">
-                            {carrera.duracionSemestres} semestres · {carrera.tituloOtorgado ?? 'Sin título asignado'}
+                            {carrera.duracion_semestres} semestres ·{" "}
+                            {carrera.titulo_otorgado ?? "Sin título asignado"}
                           </span>
                         </div>
                         <div className="actions">
-                          <button type="button" onClick={() => editCarrera(carrera)}>Editar</button>
-                          <button type="button" className="danger" onClick={() => removeCarrera(carrera.id)}>
+                          <button
+                            type="button"
+                            onClick={() => editCarrera(carrera)}
+                          >
+                            Editar
+                          </button>
+                          <button
+                            type="button"
+                            className="danger"
+                            onClick={() => removeCarrera(carrera.id)}
+                          >
                             Eliminar
                           </button>
                         </div>
@@ -377,23 +453,30 @@ export function Dashboard(): JSX.Element {
             )}
           </div>
           <div className="form-container">
-            <h3>{editingCarreraId ? 'Editar carrera' : 'Crear nueva carrera'}</h3>
+            <h3>
+              {editingCarreraId ? "Editar carrera" : "Crear nueva carrera"}
+            </h3>
             <form onSubmit={handleCarreraSubmit} className="form">
               <label>
                 Facultad
                 <select
                   required
-                  value={carreraForm.facultadId ?? ''}
+                  value={carreraForm.facultad_id ?? ""}
                   onChange={(event) =>
                     setCarreraForm((prev) => ({
                       ...prev,
-                      facultadId: event.target.value ? Number.parseInt(event.target.value, 10) : null,
+                      facultad_id: event.target.value
+                        ? Number.parseInt(event.target.value, 10)
+                        : null,
                     }))
                   }
                 >
                   <option value="">Seleccione una facultad</option>
                   {facultades.map((facultad) => (
-                    <option key={facultad.id} value={facultad.id}>
+                    <option
+                      key={facultad.facultad_id}
+                      value={facultad.facultad_id}
+                    >
                       {facultad.nombre}
                     </option>
                   ))}
@@ -406,7 +489,10 @@ export function Dashboard(): JSX.Element {
                   type="text"
                   value={carreraForm.nombre}
                   onChange={(event) =>
-                    setCarreraForm((prev) => ({ ...prev, nombre: event.target.value }))
+                    setCarreraForm((prev) => ({
+                      ...prev,
+                      nombre: event.target.value,
+                    }))
                   }
                 />
               </label>
@@ -415,7 +501,10 @@ export function Dashboard(): JSX.Element {
                 <textarea
                   value={carreraForm.descripcion}
                   onChange={(event) =>
-                    setCarreraForm((prev) => ({ ...prev, descripcion: event.target.value }))
+                    setCarreraForm((prev) => ({
+                      ...prev,
+                      descripcion: event.target.value,
+                    }))
                   }
                 />
               </label>
@@ -425,11 +514,12 @@ export function Dashboard(): JSX.Element {
                   required
                   min={1}
                   type="number"
-                  value={carreraForm.duracionSemestres}
+                  value={carreraForm.duracion_semestres}
                   onChange={(event) =>
                     setCarreraForm((prev) => ({
                       ...prev,
-                      duracionSemestres: Number.parseInt(event.target.value, 10) || 1,
+                      duracion_semestres:
+                        Number.parseInt(event.target.value, 10) || 1,
                     }))
                   }
                 />
@@ -438,9 +528,12 @@ export function Dashboard(): JSX.Element {
                 Título otorgado
                 <input
                   type="text"
-                  value={carreraForm.tituloOtorgado}
+                  value={carreraForm.titulo_otorgado}
                   onChange={(event) =>
-                    setCarreraForm((prev) => ({ ...prev, tituloOtorgado: event.target.value }))
+                    setCarreraForm((prev) => ({
+                      ...prev,
+                      titulo_otorgado: event.target.value,
+                    }))
                   }
                 />
               </label>
@@ -449,15 +542,24 @@ export function Dashboard(): JSX.Element {
                   type="checkbox"
                   checked={carreraForm.activo}
                   onChange={(event) =>
-                    setCarreraForm((prev) => ({ ...prev, activo: event.target.checked }))
+                    setCarreraForm((prev) => ({
+                      ...prev,
+                      activo: event.target.checked,
+                    }))
                   }
                 />
                 Activa
               </label>
               <div className="form-actions">
-                <button type="submit">{editingCarreraId ? 'Actualizar' : 'Crear'}</button>
+                <button type="submit">
+                  {editingCarreraId ? "Actualizar" : "Crear"}
+                </button>
                 {editingCarreraId !== null && (
-                  <button type="button" className="secondary" onClick={resetCarreraForm}>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={resetCarreraForm}
+                  >
                     Cancelar
                   </button>
                 )}

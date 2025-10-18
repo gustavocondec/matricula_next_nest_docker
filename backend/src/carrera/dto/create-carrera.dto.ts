@@ -6,12 +6,12 @@ import {
   IsString,
   MaxLength,
   Min,
-} from 'class-validator';
+} from "class-validator";
 
 export class CreateCarreraDto {
   @IsInt()
   @Min(1)
-  facultadId!: number;
+  facultad_id!: number;
 
   @IsString()
   @IsNotEmpty()
@@ -24,12 +24,12 @@ export class CreateCarreraDto {
 
   @IsInt()
   @Min(1)
-  duracionSemestres!: number;
+  duracion_semestres!: number;
 
   @IsOptional()
   @IsString()
   @MaxLength(100)
-  tituloOtorgado?: string;
+  titulo_otorgado?: string;
 
   @IsOptional()
   @IsBoolean()

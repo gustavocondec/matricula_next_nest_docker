@@ -1,13 +1,13 @@
-import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Carrera } from '../models/carrera.entity';
+import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { Carrera } from "../models/carrera.entity";
 
 @Injectable()
 export class CarreraRepository {
   constructor(
     @InjectRepository(Carrera)
-    private readonly repository: Repository<Carrera>,
+    private readonly repository: Repository<Carrera>
   ) {}
 
   create(data: Partial<Carrera>): Carrera {
@@ -20,29 +20,29 @@ export class CarreraRepository {
 
   findAll(): Promise<Carrera[]> {
     return this.repository.find({
-      order: { id: 'ASC' },
-      relations: ['facultad'],
+      order: { carrera_id: "ASC" },
+      relations: ["facultad"],
     });
   }
 
-  findByFacultadId(facultadId: number): Promise<Carrera[]> {
+  findByfacultad_id(facultad_id: number): Promise<Carrera[]> {
     return this.repository.find({
-      where: { facultad: { id: facultadId } },
-      order: { id: 'ASC' },
-      relations: ['facultad'],
+      where: { facultad: { facultad_id: facultad_id } },
+      order: { carrera_id: "ASC" },
+      relations: ["facultad"],
     });
   }
 
   findById(id: number): Promise<Carrera | null> {
     return this.repository.findOne({
-      where: { id },
-      relations: ['facultad'],
+      where: { carrera_id: id },
+      relations: ["facultad"],
     });
   }
 
   async updateById(id: number, partial: Partial<Carrera>): Promise<Carrera> {
     const entity = await this.repository.preload({
-      id,
+      carrera_id: id,
       ...partial,
     });
     if (!entity) {
@@ -52,7 +52,7 @@ export class CarreraRepository {
   }
 
   async setActiveStatus(id: number, active: boolean): Promise<Carrera> {
-    await this.repository.update({ id }, { activo: active });
+    await this.repository.update({ carrera_id: id }, { activo: active });
     const updated = await this.findById(id);
     if (!updated) {
       throw new Error(`Carrera with id ${id} not found after status change`);

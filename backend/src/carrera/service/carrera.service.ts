@@ -2,29 +2,29 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
-} from '@nestjs/common';
-import { CarreraRepository } from '../repository/carrera.repository';
-import { CreateCarreraDto } from '../dto/create-carrera.dto';
-import { UpdateCarreraDto } from '../dto/update-carrera.dto';
-import { Carrera } from '../models/carrera.entity';
-import { FacultadService } from '../../facultad/service/facultad.service';
+} from "@nestjs/common";
+import { CarreraRepository } from "../repository/carrera.repository";
+import { CreateCarreraDto } from "../dto/create-carrera.dto";
+import { UpdateCarreraDto } from "../dto/update-carrera.dto";
+import { Carrera } from "../models/carrera.entity";
+import { FacultadService } from "../../facultad/service/facultad.service";
 
 @Injectable()
 export class CarreraService {
   constructor(
     private readonly carreraRepository: CarreraRepository,
-    private readonly facultadService: FacultadService,
+    private readonly facultadService: FacultadService
   ) {}
 
   async create(payload: CreateCarreraDto): Promise<Carrera> {
-    const facultad = await this.facultadService.findOne(payload.facultadId);
+    const facultad = await this.facultadService.findOne(payload.facultad_id);
     if (!facultad.activo) {
       throw new BadRequestException(
-        'No se puede registrar una carrera en una facultad inactiva.',
+        "No se puede registrar una carrera en una facultad inactiva."
       );
     }
 
-    const { facultadId: _facultadId, ...rest } = payload;
+    const { facultad_id: _facultad_id, ...rest } = payload;
     const entity = this.carreraRepository.create({
       ...rest,
       facultad,
@@ -34,10 +34,10 @@ export class CarreraService {
       return await this.carreraRepository.save(entity);
     } catch (error: unknown) {
       throw new BadRequestException(
-        'No se pudo crear la carrera. Revise que el nombre sea único.',
+        "No se pudo crear la carrera. Revise que el nombre sea único.",
         {
           cause: error instanceof Error ? error : undefined,
-        },
+        }
       );
     }
   }
@@ -46,9 +46,9 @@ export class CarreraService {
     return this.carreraRepository.findAll();
   }
 
-  async findByFacultad(facultadId: number): Promise<Carrera[]> {
-    await this.facultadService.findOne(facultadId);
-    return this.carreraRepository.findByFacultadId(facultadId);
+  async findByFacultad(facultad_id: number): Promise<Carrera[]> {
+    await this.facultadService.findOne(facultad_id);
+    return this.carreraRepository.findByfacultad_id(facultad_id);
   }
 
   async findOne(id: number): Promise<Carrera> {
@@ -63,16 +63,16 @@ export class CarreraService {
     const existing = await this.findOne(id);
     let facultad = existing.facultad;
 
-    if (payload.facultadId && payload.facultadId !== existing.facultadId) {
-      facultad = await this.facultadService.findOne(payload.facultadId);
+    if (payload.facultad_id && payload.facultad_id !== existing.facultad_id) {
+      facultad = await this.facultadService.findOne(payload.facultad_id);
       if (!facultad.activo) {
         throw new BadRequestException(
-          'No se puede asignar la carrera a una facultad inactiva.',
+          "No se puede asignar la carrera a una facultad inactiva."
         );
       }
     }
 
-    const { facultadId: _facultadId, ...rest } = payload;
+    const { facultad_id: _facultad_id, ...rest } = payload;
     const updateData: Partial<Carrera> = {
       ...rest,
       facultad,
@@ -82,10 +82,10 @@ export class CarreraService {
       return await this.carreraRepository.updateById(id, updateData);
     } catch (error: unknown) {
       throw new BadRequestException(
-        'No se pudo actualizar la carrera. Revise que el nombre sea único.',
+        "No se pudo actualizar la carrera. Revise que el nombre sea único.",
         {
           cause: error instanceof Error ? error : undefined,
-        },
+        }
       );
     }
   }
