@@ -1,11 +1,11 @@
 import type { JSX } from 'react';
 import './App.css';
-import { Dashboard } from './components/Dashboard';
+import { DashboardPage } from './pages/dashboard/DashboardPage';
 
 function App(): JSX.Element {
   return (
     <main className="app">
-      <Dashboard />
+      <DashboardPage />
     </main>
   );
 }

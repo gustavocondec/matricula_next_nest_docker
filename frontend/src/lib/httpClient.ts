@@ -4,13 +4,20 @@ type RequestOptions = Omit<RequestInit, 'body'> & {
   body?: unknown;
 };
 
-async function request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+async function request<T>(
+  endpoint: string,
+  options: RequestOptions = {},
+): Promise<T> {
   const { body, headers, ...rest } = options;
 
   const finalHeaders = new Headers(headers);
 
   let resolvedBody: BodyInit | null | undefined;
-  if (body instanceof FormData || body instanceof URLSearchParams || body instanceof Blob) {
+  if (
+    body instanceof FormData ||
+    body instanceof URLSearchParams ||
+    body instanceof Blob
+  ) {
     resolvedBody = body;
   } else if (typeof body === 'string') {
     resolvedBody = body;
@@ -22,7 +29,11 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
     resolvedBody = JSON.stringify(body);
   }
 
-  if (!finalHeaders.has('Content-Type') && resolvedBody !== undefined && !(resolvedBody instanceof FormData)) {
+  if (
+    !finalHeaders.has('Content-Type') &&
+    resolvedBody !== undefined &&
+    !(resolvedBody instanceof FormData)
+  ) {
     finalHeaders.set('Content-Type', 'application/json');
   }
 
