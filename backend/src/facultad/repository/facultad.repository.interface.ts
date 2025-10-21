@@ -9,5 +9,5 @@ export interface FacultadRepositoryPort {
   findById(id: number): Promise<Facultad | null>;
   updateById(id: number, partial: Partial<Facultad>): Promise<Facultad>;
   setActiveStatus(id: number, active: boolean): Promise<Facultad>;
+  deleteById(id: number): Promise<void>;
 }
-

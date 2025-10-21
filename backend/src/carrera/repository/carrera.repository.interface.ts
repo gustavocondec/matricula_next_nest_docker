@@ -9,6 +9,5 @@ export interface CarreraRepositoryPort {
   findByFacultadId(facultadId: number): Promise<Carrera[]>;
   findById(id: number): Promise<Carrera | null>;
   updateById(id: number, partial: Partial<Carrera>): Promise<Carrera>;
-  setActiveStatus(id: number, active: boolean): Promise<Carrera>;
+  deleteById(id: number): Promise<void>;
 }
-

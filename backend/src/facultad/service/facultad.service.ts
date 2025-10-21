@@ -78,6 +78,7 @@ export class FacultadService implements FacultadServicePort {
       );
     }
 
-    return this.facultadRepository.setActiveStatus(id, false);
+    await this.facultadRepository.deleteById(id);
+    return facultad;
   }
 }

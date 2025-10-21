@@ -101,7 +101,8 @@ export class CarreraService implements CarreraServicePort {
   }
 
   async remove(id: number): Promise<Carrera> {
-    await this.findOne(id);
-    return this.carreraRepository.setActiveStatus(id, false);
+    const carrera = await this.findOne(id);
+    await this.carreraRepository.deleteById(id);
+    return carrera;
   }
 }

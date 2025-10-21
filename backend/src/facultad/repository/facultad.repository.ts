@@ -52,4 +52,11 @@ export class FacultadRepository implements FacultadRepositoryPort {
     }
     return updated;
   }
+
+  async deleteById(id: number): Promise<void> {
+    const result = await this.repository.delete({ facultad_id: id });
+    if (result.affected === 0) {
+      throw new Error(`Facultad with id ${id} not found for deletion`);
+    }
+  }
 }

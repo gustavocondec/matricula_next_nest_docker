@@ -52,12 +52,10 @@ export class CarreraRepository implements CarreraRepositoryPort {
     return this.repository.save(entity);
   }
 
-  async setActiveStatus(id: number, active: boolean): Promise<Carrera> {
-    await this.repository.update({ carrera_id: id }, { activo: active });
-    const updated = await this.findById(id);
-    if (!updated) {
-      throw new Error(`Carrera with id ${id} not found after status change`);
+  async deleteById(id: number): Promise<void> {
+    const result = await this.repository.delete({ carrera_id: id });
+    if (result.affected === 0) {
+      throw new Error(`Carrera with id ${id} not found for deletion`);
     }
-    return updated;
   }
 }
