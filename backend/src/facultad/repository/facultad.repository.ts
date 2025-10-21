@@ -2,9 +2,10 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { Facultad } from "../models/facultad.entity";
+import { FacultadRepositoryPort } from "./facultad.repository.interface";
 
 @Injectable()
-export class FacultadRepository {
+export class FacultadRepository implements FacultadRepositoryPort {
   constructor(
     @InjectRepository(Facultad)
     private readonly repository: Repository<Facultad>

@@ -1,16 +1,24 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { FacultadRepository } from '../repository/facultad.repository';
 import { CreateFacultadDto } from '../dto/create-facultad.dto';
 import { UpdateFacultadDto } from '../dto/update-facultad.dto';
 import { Facultad } from '../models/facultad.entity';
+import {
+  FACULTAD_REPOSITORY,
+  FacultadRepositoryPort,
+} from '../repository/facultad.repository.interface';
+import { FacultadServicePort } from './facultad.service.interface';
 
 @Injectable()
-export class FacultadService {
-  constructor(private readonly facultadRepository: FacultadRepository) {}
+export class FacultadService implements FacultadServicePort {
+  constructor(
+    @Inject(FACULTAD_REPOSITORY)
+    private readonly facultadRepository: FacultadRepositoryPort,
+  ) {}
 
   async create(payload: CreateFacultadDto): Promise<Facultad> {
     const entity = this.facultadRepository.create({

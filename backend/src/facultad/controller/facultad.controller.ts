@@ -3,18 +3,25 @@ import {
   Controller,
   Delete,
   Get,
+  Inject,
   Param,
   ParseIntPipe,
   Post,
   Put,
 } from '@nestjs/common';
-import { FacultadService } from '../service/facultad.service';
 import { CreateFacultadDto } from '../dto/create-facultad.dto';
 import { UpdateFacultadDto } from '../dto/update-facultad.dto';
+import {
+  FACULTAD_SERVICE,
+  FacultadServicePort,
+} from '../service/facultad.service.interface';
 
 @Controller('facultades')
 export class FacultadController {
-  constructor(private readonly facultadService: FacultadService) {}
+  constructor(
+    @Inject(FACULTAD_SERVICE)
+    private readonly facultadService: FacultadServicePort,
+  ) {}
 
   @Post()
   create(@Body() dto: CreateFacultadDto) {

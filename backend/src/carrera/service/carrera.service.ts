@@ -1,19 +1,29 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { CarreraRepository } from "../repository/carrera.repository";
 import { CreateCarreraDto } from "../dto/create-carrera.dto";
 import { UpdateCarreraDto } from "../dto/update-carrera.dto";
 import { Carrera } from "../models/carrera.entity";
-import { FacultadService } from "../../facultad/service/facultad.service";
+import {
+  CARRERA_REPOSITORY,
+  CarreraRepositoryPort,
+} from "../repository/carrera.repository.interface";
+import {
+  FACULTAD_SERVICE,
+  FacultadServicePort,
+} from "../../facultad/service/facultad.service.interface";
+import { CarreraServicePort } from "./carrera.service.interface";
 
 @Injectable()
-export class CarreraService {
+export class CarreraService implements CarreraServicePort {
   constructor(
-    private readonly carreraRepository: CarreraRepository,
-    private readonly facultadService: FacultadService
+    @Inject(CARRERA_REPOSITORY)
+    private readonly carreraRepository: CarreraRepositoryPort,
+    @Inject(FACULTAD_SERVICE)
+    private readonly facultadService: FacultadServicePort
   ) {}
 
   async create(payload: CreateCarreraDto): Promise<Carrera> {
@@ -46,9 +56,9 @@ export class CarreraService {
     return this.carreraRepository.findAll();
   }
 
-  async findByFacultad(facultad_id: number): Promise<Carrera[]> {
-    await this.facultadService.findOne(facultad_id);
-    return this.carreraRepository.findByfacultad_id(facultad_id);
+  async findByFacultad(facultadId: number): Promise<Carrera[]> {
+    await this.facultadService.findOne(facultadId);
+    return this.carreraRepository.findByFacultadId(facultadId);
   }
 
   async findOne(id: number): Promise<Carrera> {

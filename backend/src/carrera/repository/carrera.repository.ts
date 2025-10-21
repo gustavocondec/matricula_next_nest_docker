@@ -2,9 +2,10 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { Carrera } from "../models/carrera.entity";
+import { CarreraRepositoryPort } from "./carrera.repository.interface";
 
 @Injectable()
-export class CarreraRepository {
+export class CarreraRepository implements CarreraRepositoryPort {
   constructor(
     @InjectRepository(Carrera)
     private readonly repository: Repository<Carrera>
@@ -25,9 +26,9 @@ export class CarreraRepository {
     });
   }
 
-  findByfacultad_id(facultad_id: number): Promise<Carrera[]> {
+  findByFacultadId(facultadId: number): Promise<Carrera[]> {
     return this.repository.find({
-      where: { facultad: { facultad_id: facultad_id } },
+      where: { facultad: { facultad_id: facultadId } },
       order: { carrera_id: "ASC" },
       relations: ["facultad"],
     });
