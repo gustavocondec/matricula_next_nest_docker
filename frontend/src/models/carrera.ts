@@ -1,7 +1,7 @@
 import type { Facultad } from './facultad';
 
 export interface Carrera {
-  id: number;
+  carrera_id: number;
   nombre: string;
   descripcion?: string | null;
   duracion_semestres: number;
@@ -14,5 +14,5 @@ export interface Carrera {
 
 export type CarreraPayload = Omit<
   Carrera,
-  'id' | 'fecha_registro' | 'activo' | 'facultad_id' | 'facultad'
+  'carrera_id' | 'fecha_registro' | 'activo' | 'facultad_id' | 'facultad'
 > & { activo?: boolean; facultad_id: number };

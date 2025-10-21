@@ -32,7 +32,7 @@ export function CarreraList({
           ) : (
             <ul>
               {carreras.map((carrera) => (
-                <li key={carrera.id}>
+                <li key={carrera.carrera_id}>
                   <div>
                     <span className="title">{carrera.nombre}</span>
                     <span className="subtitle">
@@ -41,13 +41,17 @@ export function CarreraList({
                     </span>
                   </div>
                   <div className="actions">
-                    <button type="button" onClick={() => onEdit(carrera)}>
+                    <button
+                      type="button"
+                      className="edit"
+                      onClick={() => onEdit(carrera)}
+                    >
                       Editar
                     </button>
                     <button
                       type="button"
                       className="danger"
-                      onClick={() => onRemove(carrera.id)}
+                      onClick={() => onRemove(carrera.carrera_id)}
                     >
                       Eliminar
                     </button>

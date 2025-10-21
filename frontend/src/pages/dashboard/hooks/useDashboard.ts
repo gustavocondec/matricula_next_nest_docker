@@ -241,7 +241,9 @@ export function useDashboard() {
       if (editingCarreraId !== null) {
         const updated = await carreraService.update(editingCarreraId, payload);
         setCarreras((prev) =>
-          prev.map((item) => (item.id === updated.id ? updated : item)),
+          prev.map((item) =>
+            item.carrera_id === updated.carrera_id ? updated : item,
+          ),
         );
         showMessage('Carrera actualizada exitosamente.');
       } else {
@@ -267,7 +269,7 @@ export function useDashboard() {
   }, []);
 
   const editCarrera = useCallback((carrera: Carrera) => {
-    setEditingCarreraId(carrera.id);
+    setEditingCarreraId(carrera.carrera_id);
     setCarreraForm({
       nombre: carrera.nombre,
       descripcion: carrera.descripcion ?? '',
@@ -301,7 +303,9 @@ export function useDashboard() {
     async (id: number) => {
       try {
         await carreraService.remove(id);
-        setCarreras((prev) => prev.filter((item) => item.id !== id));
+        setCarreras((prev) =>
+          prev.filter((item) => item.carrera_id !== id),
+        );
         showMessage('Carrera eliminada (marcada como inactiva).');
       } catch (err) {
         showMessage((err as Error).message, 'error');

@@ -40,6 +40,7 @@ export function FacultadList({
             >
               <button
                 type="button"
+                className="item-trigger"
                 onClick={() => onSelect(facultad.facultad_id)}
               >
                 <span className="title">{facultad.nombre}</span>
@@ -48,7 +49,11 @@ export function FacultadList({
                 </span>
               </button>
               <div className="actions">
-                <button type="button" onClick={() => onEdit(facultad)}>
+                <button
+                  type="button"
+                  className="edit"
+                  onClick={() => onEdit(facultad)}
+                >
                   Editar
                 </button>
                 <button

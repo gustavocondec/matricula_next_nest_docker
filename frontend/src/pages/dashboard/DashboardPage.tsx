@@ -1,10 +1,10 @@
-import type { JSX } from 'react';
-import { FeedbackBanner } from './components/FeedbackBanner';
-import { FacultadForm } from './components/FacultadForm';
-import { FacultadList } from './components/FacultadList';
-import { CarreraForm } from './components/CarreraForm';
-import { CarreraList } from './components/CarreraList';
-import { useDashboard } from './hooks/useDashboard';
+import type { JSX } from "react";
+import { FeedbackBanner } from "./components/FeedbackBanner";
+import { FacultadForm } from "./components/FacultadForm";
+import { FacultadList } from "./components/FacultadList";
+import { CarreraForm } from "./components/CarreraForm";
+import { CarreraList } from "./components/CarreraList";
+import { useDashboard } from "./hooks/useDashboard";
 
 export function DashboardPage(): JSX.Element {
   const {
